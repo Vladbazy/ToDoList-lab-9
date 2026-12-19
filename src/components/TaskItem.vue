@@ -7,19 +7,19 @@ const checkboxId = useId();
 </script>
 
 <template>
-  <li class="grid items-center gap-3 rounded-lg border border-[#cbd5e1] bg-white p-3 min-[480px]:grid-cols-[minmax(0,1fr)_auto] min-[480px]:px-4">
+  <li class="grid items-center gap-3 rounded-lg border border-line bg-surface p-3 min-[480px]:grid-cols-[minmax(0,1fr)_auto] min-[480px]:px-4">
     <div class="flex items-center gap-3">
       <input
         :id="checkboxId"
         :checked="task.done"
-        class="task-toggle m-0 size-5 flex-none cursor-pointer accent-[#205b42]"
+        class="task-toggle m-0 size-5 flex-none cursor-pointer accent-accent"
         type="checkbox"
         @change="emit('toggle', $event.currentTarget)"
       >
       <label
         :for="checkboxId"
         :data-done="task.done"
-        class="[overflow-wrap:anywhere] data-[done=true]:text-[#475569] data-[done=true]:line-through"
+        class="[overflow-wrap:anywhere] data-[done=true]:text-muted data-[done=true]:line-through"
       >{{ task.title }}</label>
     </div>
     <div class="flex flex-wrap items-center gap-2 ps-8 min-[480px]:ps-0">

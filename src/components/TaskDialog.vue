@@ -49,7 +49,7 @@ function keepFocusInside(event) {
 <template>
   <dialog
     ref="dialog"
-    class="m-auto max-h-[calc(100%_-_2rem)] w-[min(28rem,calc(100%_-_2rem))] rounded-lg border border-[#cbd5e1] bg-white p-5 text-[#172331] backdrop:bg-[rgb(15_23_42_/_0.55)] min-[480px]:p-6"
+    class="m-auto max-h-[calc(100%_-_2rem)] w-[min(28rem,calc(100%_-_2rem))] rounded-lg border border-line bg-surface p-5 text-ink backdrop:bg-(--todo-backdrop) min-[480px]:p-6"
     aria-labelledby="dialog-title"
     @cancel.prevent="close"
     @keydown.tab="keepFocusInside"

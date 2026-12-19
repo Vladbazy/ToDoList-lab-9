@@ -1,5 +1,14 @@
 import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import App from './App.vue';
+import router from './router/index.js';
 import './input.css';
 
-createApp(App).mount('#app');
+const app = createApp(App);
+const pinia = createPinia().use(piniaPluginPersistedstate);
+
+app.use(pinia);
+app.use(router);
+
+router.isReady().then(() => app.mount('#app'));

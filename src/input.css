@@ -1,29 +1,92 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-page: var(--todo-page);
+  --color-surface: var(--todo-surface);
+  --color-ink: var(--todo-ink);
+  --color-muted: var(--todo-muted);
+  --color-line: var(--todo-line);
+  --color-control: var(--todo-control);
+  --color-accent: var(--todo-accent);
+  --color-accent-hover: var(--todo-accent-hover);
+  --color-on-accent: var(--todo-on-accent);
+  --color-hover: var(--todo-hover);
+  --color-error: var(--todo-error);
+}
+
+:root {
+  color-scheme: light;
+  --todo-page: #f8fafc;
+  --todo-surface: #fff;
+  --todo-ink: #172331;
+  --todo-muted: #475569;
+  --todo-line: #cbd5e1;
+  --todo-control: #64748b;
+  --todo-accent: #205b42;
+  --todo-accent-hover: #184631;
+  --todo-on-accent: #fff;
+  --todo-hover: #eef5f0;
+  --todo-error: #991b1b;
+  --todo-backdrop: rgb(15 23 42 / .55);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --todo-page: #171d1c;
+  --todo-surface: #202826;
+  --todo-ink: #f1f5f3;
+  --todo-muted: #b9c9c1;
+  --todo-line: #54665f;
+  --todo-control: #83968d;
+  --todo-accent: #a8dec0;
+  --todo-accent-hover: #bae8ce;
+  --todo-on-accent: #13271e;
+  --todo-hover: #303e38;
+  --todo-error: #fca5a5;
+  --todo-backdrop: rgb(0 0 0 / .7);
+}
+
 @layer components {
+  .page-title {
+    @apply text-3xl leading-[1.2] font-bold tracking-tight min-[480px]:text-4xl min-[480px]:leading-[1.2];
+  }
+
+  .panel {
+    @apply rounded-lg border border-line bg-surface p-5 min-[480px]:p-6;
+  }
+
   .field-label {
     @apply mb-[.35rem] block text-sm leading-normal font-semibold;
   }
 
   .text-field {
-    @apply block min-h-[2.875rem] w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2.5 text-[#172331] placeholder:text-[#475569];
+    @apply block min-h-[2.875rem] w-full rounded-lg border border-control bg-surface px-3 py-2.5 text-ink placeholder:text-muted;
   }
 
   .button {
     @apply cursor-pointer rounded-lg border font-semibold leading-normal;
   }
 
+  .nav-link {
+    @apply inline-flex min-h-10 items-center rounded-lg px-2.5 py-1 text-sm font-semibold text-accent hover:bg-hover;
+  }
+
+  .nav-link[aria-current='page'] {
+    @apply bg-hover underline underline-offset-4;
+  }
+
   .text-field:focus-visible,
   .button:focus-visible,
-  .task-toggle:focus-visible {
-    @apply outline-2 outline-[#205b42] outline-offset-2;
+  .task-toggle:focus-visible,
+  .nav-link:focus-visible {
+    @apply outline-2 outline-accent outline-offset-2;
   }
 
   .button-primary {
-    @apply border-[#205b42] bg-[#205b42] text-white hover:bg-[#184631];
+    @apply border-accent bg-accent text-on-accent hover:bg-accent-hover;
   }
 
   .button-secondary {
-    @apply border-[#cbd5e1] bg-white text-[#205b42] hover:bg-[#eef5f0];
+    @apply border-control bg-surface text-accent hover:bg-hover;
   }
 }

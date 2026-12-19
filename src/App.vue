@@ -1,134 +1,68 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
-import TaskDialog from './components/TaskDialog.vue';
-import TaskList from './components/TaskList.vue';
-import TaskSearch from './components/TaskSearch.vue';
+import { nextTick, ref, watch } from 'vue';
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
+import { useUserStore } from './stores/user.js';
 
-const storageKey = 'todo-tasks';
-const tasks = ref(readTasks());
-const search = ref('');
-const dialog = ref(null);
-const addButton = ref(null);
-const taskList = ref(null);
-let dialogOpener;
+const route = useRoute();
+const router = useRouter();
+const user = useUserStore();
+const main = ref(null);
+const dark = ref(false);
 
-const query = computed(() => search.value.trim().toLocaleLowerCase('ru'));
-const visibleTasks = computed(() => tasks.value
-  .filter(task => task.title.toLocaleLowerCase('ru').includes(query.value))
-  .sort((first, second) => Number(first.done) - Number(second.done)));
+try {
+  dark.value = localStorage.getItem('todo-theme') === 'dark';
+} catch {
+  // The light theme is available when browser storage is disabled.
+}
 
-watch(tasks, currentTasks => {
+watch(dark, enabled => {
+  document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+}, { immediate: true });
+
+function toggleTheme() {
+  dark.value = !dark.value;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(currentTasks));
+    localStorage.setItem('todo-theme', dark.value ? 'dark' : 'light');
   } catch {
-    // The current list remains usable when storage is unavailable.
-  }
-}, { deep: true });
-
-function readTasks() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (!Array.isArray(stored)) return [];
-
-    const ids = new Set();
-    return stored.filter(task => {
-      if (!task || typeof task.id !== 'string' || !task.id || ids.has(task.id) ||
-          typeof task.title !== 'string' || !task.title.trim() || typeof task.done !== 'boolean') {
-        return false;
-      }
-      ids.add(task.id);
-      return true;
-    }).map(({ id, title, done }) => ({ id, title, done }));
-  } catch {
-    return [];
+    // The current page can still switch themes.
   }
 }
 
-function openDialog(opener, task) {
-  dialogOpener = opener;
-  dialog.value = { id: task?.id ?? null, title: task?.title ?? '' };
-}
-
-async function closeDialog() {
-  const opener = dialogOpener;
-  dialog.value = null;
-  dialogOpener = null;
+watch(() => route.name, async () => {
   await nextTick();
-  (opener?.isConnected ? opener : addButton.value).focus();
-}
+  main.value?.focus();
+});
 
-function saveTask(title) {
-  const task = tasks.value.find(task => task.id === dialog.value.id);
-  if (task) {
-    task.title = title;
-    return;
-  }
-
-  const id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
-    byte => byte.toString(16).padStart(2, '0')).join('');
-  tasks.value.push({ id, title, done: false });
-}
-
-async function toggleTask(id, checkbox) {
-  tasks.value.find(task => task.id === id).done = checkbox.checked;
-  await nextTick();
-  checkbox.focus();
-}
-
-async function removeTask(id) {
-  const index = visibleTasks.value.findIndex(task => task.id === id);
-  tasks.value = tasks.value.filter(task => task.id !== id);
-  await nextTick();
-
-  const neighborIndex = Math.min(index, visibleTasks.value.length - 1);
-  if (neighborIndex >= 0) {
-    taskList.value.focusCheckbox(neighborIndex);
-  } else {
-    addButton.value.focus();
-  }
+function logout() {
+  user.logout();
+  router.replace({ name: 'login' });
 }
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8 min-[480px]:px-6 min-[480px]:py-12">
-    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-3xl leading-[1.2] font-bold tracking-tight min-[480px]:text-4xl min-[480px]:leading-[1.2]">
-        Список задач
-      </h1>
-    </header>
-
-    <div class="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end">
-      <TaskSearch v-model="search" />
-      <button
-        ref="addButton"
-        class="button button-primary min-h-[2.875rem] px-3.5 py-2.5 text-[.9375rem]"
-        type="button"
-        @click="openDialog($event.currentTarget)"
-      >
-        Добавить задачу
-      </button>
+  <header class="border-b border-line bg-surface">
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 min-[480px]:px-6">
+      <nav aria-label="Основная навигация" class="flex flex-wrap items-center gap-2">
+        <RouterLink v-if="user.currentUser" class="nav-link" :to="{ name: 'todo' }">Задачи</RouterLink>
+        <template v-else>
+          <RouterLink class="nav-link" :to="{ name: 'login' }">Вход</RouterLink>
+          <RouterLink class="nav-link" :to="{ name: 'register' }">Регистрация</RouterLink>
+        </template>
+        <RouterLink class="nav-link" :to="{ name: 'about' }">О приложении</RouterLink>
+      </nav>
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <button class="button button-secondary min-h-10 px-2.5 py-1 text-sm" type="button"
+          :aria-pressed="dark" @click="toggleTheme">
+          Тёмная тема
+        </button>
+        <button v-if="user.currentUser" class="button button-secondary min-h-10 px-2.5 py-1 text-sm"
+          type="button" @click="logout">
+          Выйти
+        </button>
+      </div>
     </div>
-
-    <div role="status">
-      <p v-if="!visibleTasks.length" class="mt-5 text-[#475569]">
-        {{ query ? 'Задачи не найдены.' : 'Задач пока нет.' }}
-      </p>
-    </div>
-    <TaskList
-      v-if="visibleTasks.length"
-      ref="taskList"
-      :tasks="visibleTasks"
-      @toggle="toggleTask"
-      @edit="openDialog"
-      @remove="removeTask"
-    />
-
-    <TaskDialog
-      v-if="dialog"
-      :initial-title="dialog.title"
-      :editing="dialog.id !== null"
-      @save="saveTask"
-      @close="closeDialog"
-    />
+  </header>
+  <main ref="main" class="mx-auto max-w-3xl px-4 py-8 min-[480px]:px-6 min-[480px]:py-12" tabindex="-1">
+    <RouterView />
   </main>
 </template>
