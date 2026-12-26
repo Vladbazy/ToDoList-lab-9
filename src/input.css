@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme inline {
   --color-page: var(--todo-page);
@@ -27,7 +27,7 @@
   --todo-on-accent: #fff;
   --todo-hover: #eef5f0;
   --todo-error: #991b1b;
-  --todo-backdrop: rgb(15 23 42 / .55);
+  --todo-backdrop: rgb(15 23 42 / 0.55);
 }
 
 [data-theme='dark'] {
@@ -43,7 +43,7 @@
   --todo-on-accent: #13271e;
   --todo-hover: #303e38;
   --todo-error: #fca5a5;
-  --todo-backdrop: rgb(0 0 0 / .7);
+  --todo-backdrop: rgb(0 0 0 / 0.7);
 }
 
 @layer components {

@@ -1,61 +1,71 @@
-<script setup>
-import { computed, nextTick, ref } from 'vue';
-import TaskDialog from '../components/TaskDialog.vue';
-import TaskList from '../components/TaskList.vue';
-import TaskSearch from '../components/TaskSearch.vue';
-import { useTodoStore } from '../stores/todo.js';
-import { useUserStore } from '../stores/user.js';
+<script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
+import TaskDialog from '../components/TaskDialog.vue'
+import TaskList from '../components/TaskList.vue'
+import TaskSearch from '../components/TaskSearch.vue'
+import { useTodoStore } from '../stores/todo'
+import { useUserStore } from '../stores/user'
+import type { Task } from '../types/task'
 
-const todo = useTodoStore();
-const user = useUserStore();
-const search = ref('');
-const dialog = ref(null);
-const addButton = ref(null);
-const taskList = ref(null);
-let dialogOpener;
+interface TaskDraft {
+  id: Task['id'] | null
+  title: string
+}
 
-const query = computed(() => search.value.trim().toLocaleLowerCase('ru'));
-const visibleTasks = computed(() => todo.tasksForCurrentUser
-  .filter(task => task.title.toLocaleLowerCase('ru').includes(query.value))
-  .sort((first, second) => Number(first.done) - Number(second.done)));
+const todo = useTodoStore()
+const user = useUserStore()
+const search = ref('')
+const dialog = ref<TaskDraft | null>(null)
+const addButton = ref<HTMLButtonElement | null>(null)
+const taskList = ref<InstanceType<typeof TaskList> | null>(null)
+let dialogOpener: HTMLButtonElement | null = null
 
-function openDialog(opener, task) {
-  dialogOpener = opener;
-  dialog.value = { id: task?.id ?? null, title: task?.title ?? '' };
+const query = computed(() => search.value.trim().toLocaleLowerCase('ru'))
+const visibleTasks = computed(() =>
+  todo.tasksForCurrentUser
+    .filter((task) => task.title.toLocaleLowerCase('ru').includes(query.value))
+    .sort((first, second) => Number(first.done) - Number(second.done))
+)
+
+function openDialog(opener: HTMLButtonElement, task?: Task) {
+  dialogOpener = opener
+  dialog.value = { id: task?.id ?? null, title: task?.title ?? '' }
 }
 
 async function closeDialog() {
-  const opener = dialogOpener;
-  dialog.value = null;
-  dialogOpener = null;
-  await nextTick();
-  (opener?.isConnected ? opener : addButton.value)?.focus();
+  const opener = dialogOpener
+  dialog.value = null
+  dialogOpener = null
+  await nextTick()
+  ;(opener?.isConnected ? opener : addButton.value)?.focus()
 }
 
-function saveTask(title) {
-  if (dialog.value.id === null) {
-    todo.addTask(title);
+function saveTask(title: string) {
+  const draft = dialog.value
+  if (!draft) return
+  if (draft.id === null) {
+    todo.addTask(title)
   } else {
-    todo.renameTask(dialog.value.id, title);
+    todo.renameTask(draft.id, title)
   }
 }
 
-async function toggleTask(id, checkbox) {
-  todo.setTaskDone(id, checkbox.checked);
-  await nextTick();
-  checkbox.focus();
+async function toggleTask(id: Task['id'], checkbox: HTMLInputElement) {
+  todo.setTaskDone(id, checkbox.checked)
+  await nextTick()
+  checkbox.focus()
 }
 
-async function removeTask(id) {
-  const index = visibleTasks.value.findIndex(task => task.id === id);
-  todo.removeTask(id);
-  await nextTick();
+async function removeTask(id: Task['id']) {
+  const index = visibleTasks.value.findIndex((task) => task.id === id)
+  todo.removeTask(id)
+  await nextTick()
 
-  const neighborIndex = Math.min(index, visibleTasks.value.length - 1);
+  const neighborIndex = Math.min(index, visibleTasks.value.length - 1)
   if (neighborIndex >= 0) {
-    taskList.value.focusCheckbox(neighborIndex);
+    taskList.value?.focusCheckbox(neighborIndex)
   } else {
-    addButton.value.focus();
+    addButton.value?.focus()
   }
 }
 </script>
@@ -63,7 +73,9 @@ async function removeTask(id) {
 <template>
   <header class="mb-6">
     <h1 class="page-title mb-1">Список задач</h1>
-    <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ user.currentUser?.email }}</p>
+    <p class="text-sm text-muted [overflow-wrap:anywhere]">
+      {{ user.currentUser?.email }}
+    </p>
   </header>
 
   <div class="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end">
@@ -72,7 +84,7 @@ async function removeTask(id) {
       ref="addButton"
       class="button button-primary min-h-[2.875rem] px-3.5 py-2.5 text-[.9375rem]"
       type="button"
-      @click="openDialog($event.currentTarget)"
+      @click="addButton && openDialog(addButton)"
     >
       Добавить задачу
     </button>

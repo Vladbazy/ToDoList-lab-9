@@ -1,16 +1,24 @@
-<script setup>
-import { ref } from 'vue';
-import TaskItem from './TaskItem.vue';
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { Task } from '../types/task'
+import TaskItem from './TaskItem.vue'
 
-defineProps({ tasks: { type: Array, required: true } });
-const emit = defineEmits(['toggle', 'edit', 'remove']);
-const list = ref(null);
+defineProps<{ tasks: Task[] }>()
+const emit = defineEmits<{
+  toggle: [id: Task['id'], checkbox: HTMLInputElement]
+  edit: [opener: HTMLButtonElement, task: Task]
+  remove: [id: Task['id']]
+}>()
+const list = ref<HTMLUListElement | null>(null)
 
-function focusCheckbox(index) {
-  list.value.children[index].querySelector('input[type="checkbox"]').focus();
+function focusCheckbox(index: number) {
+  list.value?.children
+    .item(index)
+    ?.querySelector<HTMLInputElement>('input[type="checkbox"]')
+    ?.focus()
 }
 
-defineExpose({ focusCheckbox });
+defineExpose({ focusCheckbox })
 </script>
 
 <template>

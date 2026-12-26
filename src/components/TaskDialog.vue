@@ -1,47 +1,45 @@
-<script setup>
-import { onMounted, ref } from 'vue';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
 
-const props = defineProps({
-  initialTitle: { type: String, required: true },
-  editing: { type: Boolean, required: true },
-});
-const emit = defineEmits(['save', 'close']);
-const dialog = ref(null);
-const title = ref(props.initialTitle);
-const titleInput = ref(null);
-const submitButton = ref(null);
+const props = defineProps<{ initialTitle: string; editing: boolean }>()
+const emit = defineEmits<{ save: [title: string]; close: [] }>()
+const dialog = ref<HTMLDialogElement | null>(null)
+const title = ref(props.initialTitle)
+const titleInput = ref<HTMLInputElement | null>(null)
+const submitButton = ref<HTMLButtonElement | null>(null)
 
 onMounted(() => {
-  dialog.value.showModal();
-  titleInput.value.focus();
-});
+  dialog.value?.showModal()
+  titleInput.value?.focus()
+})
 
 function close() {
-  dialog.value.close();
-  emit('close');
+  dialog.value?.close()
+  emit('close')
 }
 
 function submit() {
-  const trimmedTitle = title.value.trim();
+  const trimmedTitle = title.value.trim()
   if (!trimmedTitle) {
-    titleInput.value.setCustomValidity('Введите название задачи.');
-    titleInput.value.reportValidity();
-    return;
+    titleInput.value?.setCustomValidity('Введите название задачи.')
+    titleInput.value?.reportValidity()
+    return
   }
 
-  emit('save', trimmedTitle);
-  close();
+  emit('save', trimmedTitle)
+  close()
 }
 
-function keepFocusInside(event) {
-  const first = titleInput.value;
-  const last = submitButton.value;
+function keepFocusInside(event: KeyboardEvent) {
+  const first = titleInput.value
+  const last = submitButton.value
+  if (!first || !last) return
   if (event.shiftKey && event.target === first) {
-    event.preventDefault();
-    last.focus();
+    event.preventDefault()
+    last.focus()
   } else if (!event.shiftKey && event.target === last) {
-    event.preventDefault();
-    first.focus();
+    event.preventDefault()
+    first.focus()
   }
 }
 </script>
@@ -68,8 +66,8 @@ function keepFocusInside(event) {
           type="text"
           required
           autofocus
-          @input="titleInput.setCustomValidity('')"
-        >
+          @input="titleInput?.setCustomValidity('')"
+        />
       </div>
       <div class="flex flex-wrap justify-end gap-2">
         <button

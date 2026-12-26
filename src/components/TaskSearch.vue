@@ -1,6 +1,12 @@
-<script setup>
-defineProps({ modelValue: { type: String, required: true } });
-const emit = defineEmits(['update:modelValue']);
+<script setup lang="ts">
+defineProps<{ modelValue: string }>()
+const emit = defineEmits<{ 'update:modelValue': [query: string] }>()
+
+function updateQuery(event: Event) {
+  if (event.currentTarget instanceof HTMLInputElement) {
+    emit('update:modelValue', event.currentTarget.value)
+  }
+}
 </script>
 
 <template>
@@ -12,7 +18,7 @@ const emit = defineEmits(['update:modelValue']);
       class="text-field"
       type="search"
       placeholder="Поиск задач"
-      @input="emit('update:modelValue', $event.target.value)"
-    >
+      @input="updateQuery"
+    />
   </div>
 </template>
